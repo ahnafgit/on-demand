@@ -1,0 +1,39 @@
+# Node / Backend
+node_modules/
+dist/
+.env
+*.log
+backend/node_modules/
+backend/dist/
+backend/.env
+
+# Flutter / Mobile
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+*.apk
+*.aab
+mobile_customer/build/
+mobile_mechanic/build/
+mobile_customer/.dart_tool/
+mobile_mechanic/.dart_tool/
+
+# IDE & OS
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+Thumbs.db
+[Dd]esktop.ini
+.DS_Store
+
+# Prisma / DB
+*.db
+*.sqlite
+backend/prisma/*.db
+backend/prisma/*.db-journal

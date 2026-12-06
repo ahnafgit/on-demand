@@ -1,0 +1,94 @@
+// Prisma Schema untuk On-Demand Bengkel Berjalan
+// Mendukung SQLite untuk kemudahan pengujian lokal tanpa server eksternal,
+// serta mudah dialihkan ke PostgreSQL (provider = "postgresql") saat cloud deployment.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  phone     String   @unique
+  password  String
+  role      String   @default("CUSTOMER") // "CUSTOMER", "MECHANIC", "ADMIN"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  mechanicProfile MechanicProfile?
+  ordersAsCustomer Order[]         @relation("CustomerOrders")
+}
+
+model MechanicProfile {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shopName    String
+  address     String
+  latitude    Float
+  longitude   Float
+  status      String   @default("ONLINE") // "ONLINE", "OFFLINE", "BUSY"
+  rating      Float    @default(5.0)
+  totalOrders Int      @default(0)
+  avatarUrl   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  orders Order[] @relation("MechanicOrders")
+}
+
+model ServiceCategory {
+  id          String   @id @default(uuid())
+  name        String
+  code        String   @unique // "TIRE", "BATTERY", "ENGINE", "OIL", "TOWING"
+  description String
+  basePrice   Float
+  iconName    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  orders Order[]
+}
+
+model Order {
+  id                   String          @id @default(uuid())
+  orderNumber          String          @unique
+  customerId           String
+  customer             User            @relation("CustomerOrders", fields: [customerId], references: [id])
+  mechanicId           String?
+  mechanic             MechanicProfile? @relation("MechanicOrders", fields: [mechanicId], references: [id])
+  serviceId            String
+  service              ServiceCategory @relation(fields: [serviceId], references: [id])
+  status               String          @default("PENDING") // PENDING, ACCEPTED, ON_THE_WAY, WORKING, COMPLETED, CANCELLED
+  pickupLat            Float
+  pickupLng            Float
+  pickupAddress        String
+  vehicleType          String          // "MOTOR", "MOBIL"
+  vehicleBrand         String?
+  vehiclePlate         String?
+  issueDescription     String?
+  calculatedDistanceKm Float
+  servicePrice         Float
+  sparepartPrice       Float           @default(0)
+  totalCost            Float
+  notes                String?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+
+  review Review?
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  orderId   String   @unique
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  rating    Int      // 1 to 5
+  comment   String?
+  createdAt DateTime @default(now())
+}
